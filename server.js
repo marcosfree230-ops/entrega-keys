@@ -17,9 +17,6 @@ const GITHUB_REPO = 'entrega-keys';
 const KEYS_FILE = 'keys.json';
 const GITHUB_TOKEN = process.env.GITHUB_TOKEN;
 
-const LLAVE_URL = 'verificado2026';
-const DOMINIO_ACORTADOR = 'work.ink';
-
 let bloqueado = false;
 
 async function consumirKeyDeGitHub() {
@@ -67,23 +64,22 @@ async function consumirKeyDeGitHub() {
     }
 }
 
+app.get('/verificado2026', (req, res) => {
+    req.session.autorizado = true;
+    res.redirect('/');
+});
+
 app.post('/api/get-key', async (req, res) => {
     if (req.session.assignedKey) {
         return res.json({ key: req.session.assignedKey });
     }
 
-    const tokenRecibido = req.body.token;
-    const referer = req.get('Referer') || '';
-    const origenValido = tokenRecibido === LLAVE_URL && (referer.includes(DOMINIO_ACORTADOR) || req.session.autorizado);
-
-    if (!origenValido) {
+    if (!req.session.autorizado) {
         return res.status(403).json({
             key: null,
             error: '⚠️ Acceso directo denegado. Debes completar los anuncios primero.'
         });
     }
-
-    req.session.autorizado = true;
 
     try {
         const nuevaKey = await consumirKeyDeGitHub();
